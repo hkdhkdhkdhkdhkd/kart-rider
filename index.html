@@ -195,6 +195,72 @@
   .car .buy.eq{background:linear-gradient(180deg,#7de3ff,#38c9ff);color:#04122c;border:0}
 
   /* 充值 */
+/* ===== 分屏大厅 ===== */
+  .split{display:grid;grid-template-columns:1fr 1px 1fr;max-width:1120px;margin:0 auto;
+    border-radius:24px;overflow:hidden;border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(12,24,58,.86),rgba(7,14,36,.92));
+    box-shadow:0 30px 80px -40px #000}
+  .half{padding:22px 26px 20px;position:relative;display:flex;flex-direction:column;gap:6px}
+  .half.p1{background:linear-gradient(155deg,rgba(59,130,246,.18),transparent 62%)}
+  .half.p2{background:linear-gradient(205deg,rgba(239,68,68,.18),transparent 62%)}
+  .dvs{background:linear-gradient(180deg,transparent,rgba(56,225,255,.65),transparent)}
+  .acc-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .acc-badge{font-size:11px;font-weight:900;font-style:italic;padding:3px 9px;border-radius:8px;letter-spacing:.05em}
+  .acc-badge.p1{background:linear-gradient(180deg,#7dd0ff,#3b82f6);color:#fff}
+  .acc-badge.p2{background:linear-gradient(180deg,#ffa1a1,#ef4444);color:#fff}
+  .acc-name{font-size:16px;font-weight:800;font-style:italic}
+  .acc-coins{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;
+    padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+  .half-stage{height:118px;margin:6px 0 0;border-radius:14px;position:relative;
+    background:radial-gradient(circle at 50% 64%,rgba(56,225,255,.18),transparent 70%)}
+  .half-stage canvas{width:100%;height:100%;display:block}
+  .half-car{font-size:13px;font-weight:700;color:#cfe0ff;text-align:center}
+  .half .btnrow{display:flex;gap:7px;margin-top:10px}
+  .half .btnrow .mini{flex:1;text-align:center;font-size:12px;padding:8px 6px}
+  .half .keycol{margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.9;text-align:center}
+  .half .keycol b{display:block;font-size:11px;letter-spacing:.14em;margin-bottom:2px}
+  .half .keycol.p1 b{color:#5ab0ff}
+  .half .keycol.p2 b{color:#ff8080}
+
+  .lobbyfoot{max-width:1120px;margin:20px auto 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .lobbyfoot .cta{min-width:260px}
+
+  /* ===== 商城 ===== */
+  .accbar{max-width:1120px;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap}
+  .accchip{appearance:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;
+    display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);color:#cfe0ff;transition:.15s}
+  .accchip em{font-style:normal;color:var(--gold);font-size:12px}
+  .accchip:hover{border-color:rgba(56,225,255,.45)}
+  .accchip.on{background:rgba(56,225,255,.14);border-color:var(--cyan);color:#fff;
+    box-shadow:0 0 0 1px rgba(56,225,255,.4) inset}
+  .catbar{max-width:1120px;margin:0 auto 16px;display:flex;gap:8px;flex-wrap:wrap}
+  .tab{appearance:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;
+    padding:9px 16px;border-radius:11px;color:#9fb6da;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);transition:.15s}
+  .tab.on{color:#04122c;background:linear-gradient(180deg,#7de3ff,#38c9ff);border-color:transparent;
+    box-shadow:0 6px 18px rgba(56,201,255,.35)}
+  .items{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(222px,1fr));gap:14px}
+  .item{border-radius:18px;padding:15px;background:linear-gradient(165deg,rgba(24,44,96,.9),rgba(10,20,50,.92));
+    border:1px solid var(--line);transition:.18s}
+  .item:hover{transform:translateY(-3px);border-color:rgba(56,225,255,.45)}
+  .item.owned{border-color:rgba(56,225,255,.35)}
+  .item.picked{box-shadow:0 0 0 2px var(--cyan) inset, 0 18px 40px -24px rgba(56,225,255,.8)}
+  .itop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .iname{font-size:14.5px;font-weight:800;font-style:italic}
+  .iprice{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--gold)}
+  .iprice .coin{width:16px;height:16px;font-size:9px}
+  .idesc{font-size:11.5px;color:var(--muted);min-height:16px;margin-top:2px}
+  .istage{height:84px;margin:8px 0}
+  .istage canvas{width:100%;height:100%;display:block}
+  .item .buy{width:100%;appearance:none;border:0;cursor:pointer;font-family:inherit;
+    font-size:13px;font-weight:800;padding:10px;border-radius:11px;transition:.15s;
+    color:#eaf2ff;background:rgba(255,255,255,.09);border:1px solid var(--line)}
+  .item .buy:hover{background:rgba(56,225,255,.18)}
+  .item .buy.primary{background:linear-gradient(180deg,#ffd15c,#ff8a1f);color:#3a1500;border:0;
+    box-shadow:0 8px 22px rgba(255,138,31,.35)}
+  .item .buy.eq{background:linear-gradient(180deg,#7de3ff,#38c9ff);color:#04122c;border:0}
+
   .packs{max-width:920px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
   .pack{
     border-radius:18px;padding:18px;text-align:center;cursor:pointer;position:relative;overflow:hidden;
@@ -286,69 +352,81 @@
       <span class="brand-name">跑跑卡丁车<em>LITE</em></span>
     </div>
     <div class="spacer"></div>
-    <div class="wallet">
-      <span class="coin">K</span><b id="coinNum">0</b>
-      <button class="mini" data-go="charge">充值</button>
-    </div>
-    <button class="mini" id="btnRename">改名</button>
+    <span class="tag">同屏双人 · 双账号</span>
+    <button class="mini" id="btnReset">重置存档</button>
   </div>
 
   <div id="views">
     <!-- 大厅 -->
     <section class="view on" id="view-lobby">
-      <div class="hero">
-        <div>
-          <span class="tag">同屏双人 · 一把键盘</span>
-          <h1>准备好<br><span>出发了吗</span></h1>
-          <p>漂移蓄力触发小喷，吃道具箱翻盘，踩加速带反超。三圈定胜负，别让对手贴住你的尾流。</p>
-
-          <div class="rowline">
-            <span class="rowlabel">比赛圈数</span>
-            <div class="seg" id="lapSeg">
-              <button data-laps="3" class="on">3 圈</button>
-              <button data-laps="5">5 圈</button>
-            </div>
+      <div class="split">
+        <div class="half p1">
+          <div class="acc-top">
+            <span class="acc-badge p1">P1</span>
+            <span class="acc-name" id="lbName0">车手A</span>
+            <span class="acc-coins"><span class="coin">K</span><b id="lbCoins0">800</b></span>
           </div>
+          <div class="half-stage"><canvas id="lbCar0"></canvas></div>
+          <div class="half-car" id="lbCarName0">练习卡丁车</div>
+          <div class="btnrow">
+            <button class="mini" data-open="garage" data-acc="0">车库</button>
+            <button class="mini" data-open="charge" data-acc="0">充值</button>
+            <button class="mini" id="rename0">改名</button>
+          </div>
+          <div class="keycol p1"><b>P1 键位</b><kbd>A</kbd><kbd>D</kbd> 转向 · <kbd>W</kbd> 道具 · <kbd>左 Shift</kbd> 漂移</div>
+        </div>
+        <div class="dvs"></div>
+        <div class="half p2">
+          <div class="acc-top">
+            <span class="acc-badge p2">P2</span>
+            <span class="acc-name" id="lbName1">车手B</span>
+            <span class="acc-coins"><span class="coin">K</span><b id="lbCoins1">800</b></span>
+          </div>
+          <div class="half-stage"><canvas id="lbCar1"></canvas></div>
+          <div class="half-car" id="lbCarName1">练习卡丁车</div>
+          <div class="btnrow">
+            <button class="mini" data-open="garage" data-acc="1">车库</button>
+            <button class="mini" data-open="charge" data-acc="1">充值</button>
+            <button class="mini" id="rename1">改名</button>
+          </div>
+          <div class="keycol p2"><b>P2 键位</b><kbd>←</kbd><kbd>→</kbd> 转向 · <kbd>↑</kbd> 道具 · <kbd>右 Shift</kbd> 漂移</div>
+        </div>
+      </div>
 
-          <button class="cta" id="btnStart">开 始 比 赛</button>
-
-          <div class="keys">
-            <div class="keycol p1"><b>P1</b><kbd>A</kbd><kbd>D</kbd> 转向 · <kbd>W</kbd> 道具 · <kbd>左Shift</kbd> 漂移</div>
-            <div class="keycol p2"><b>P2</b><kbd>←</kbd><kbd>→</kbd> 转向 · <kbd>↑</kbd> 道具 · <kbd>右Shift</kbd> 漂移</div>
+      <div class="lobbyfoot">
+        <div class="rowline" style="margin:0">
+          <span class="rowlabel">圈数</span>
+          <div class="seg" id="lapSeg">
+            <button data-laps="3" class="on">3 圈</button>
+            <button data-laps="5">5 圈</button>
           </div>
         </div>
-
-        <div class="carcard">
-          <div class="lbl">当前出战车辆</div>
-          <h3 id="carName">练习卡丁车</h3>
-          <div class="sub" id="carCmd">新手友好，手感均衡</div>
-          <div class="carstage"><canvas id="previewCar"></canvas></div>
-          <div class="stat"><span>最高速度</span><div class="bar"><i id="stSpeed"></i></div></div>
-          <div class="stat"><span>加速</span><div class="bar"><i id="stAccel"></i></div></div>
-          <div class="stat"><span>漂移</span><div class="bar"><i id="stDrift"></i></div></div>
-        </div>
+        <button class="cta" id="btnStart">开 始 比 赛</button>
       </div>
     </section>
 
-    <!-- 车库 -->
+    <!-- 车库 / 商城 -->
     <section class="view" id="view-garage">
       <div class="secttl">
-        <h2>车库</h2>
-        <p>用 K 币解锁新车，性能和手感都不一样。</p>
+        <h2>商 城</h2>
+        <p>先点上面的账号，再买。买到的只归这个账号，比赛时用自己的车。</p>
       </div>
-      <div class="cars" id="carList"></div>
+      <div class="accbar" id="accBar"></div>
+      <div class="catbar" id="catTabs"></div>
+      <div class="items" id="itemList"></div>
     </section>
 
     <!-- 充值 -->
     <section class="view" id="view-charge">
       <div class="secttl">
-        <h2>模拟充值</h2>
-        <p>演示环境，不会产生任何真实扣款。</p>
+        <h2>模 拟 充 值</h2>
+        <p>充值到：<b id="chargeWho" style="color:var(--cyan)">P1 · 车手A</b>　（演示环境，不会真实扣款）</p>
       </div>
+      <div class="accbar" id="accBar2"></div>
       <div class="packs" id="packList"></div>
       <div class="notice">
-        <b>说明：</b>充值需要输入 6 位充值密码，密码正确才会入账。<br>
-        本页面为纯模拟，不接入任何支付渠道，也不会保存或上传任何信息。余额仅存在本机浏览器。
+        <b>安全验证</b>
+        <div>选择套餐后需要输入 6 位充值密码才能到账。</div>
       </div>
     </section>
   </div>
@@ -404,39 +482,112 @@ function rr(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/* ==================== 存档 ==================== */
-const SAVE_KEY = 'kartrider_lite_v1';
-const DEFAULT_SAVE = { name: '车手', coins: 800, owned: ['k1'], selected: 'k1', laps: 3, races: 0, wins: 0 };
-let save = loadSave();
+/* ==================== 存档（双账号） ==================== */
+const SAVE_KEY = 'kartrider_lite_v2';
 
+function defaultAcc(i) {
+  return {
+    name: i === 0 ? '车手A' : '车手B',
+    coins: 1200,
+    owned: ['car1', 'paint1', 'trail1', 'wheel1'],
+    equip: { car: 'car1', paint: 'paint1', trail: 'trail1', wheel: 'wheel1' },
+    races: 0, wins: 0
+  };
+}
+const DEFAULT_SAVE = () => ({ accounts: [defaultAcc(0), defaultAcc(1)], laps: 3, active: 0 });
+
+let save = loadSave();
 function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return { ...DEFAULT_SAVE };
+    if (!raw) return DEFAULT_SAVE();
     const d = JSON.parse(raw);
-    return { ...DEFAULT_SAVE, ...d };
-  } catch (e) { return { ...DEFAULT_SAVE }; }
+    const base = DEFAULT_SAVE();
+    if (!d || !Array.isArray(d.accounts) || d.accounts.length !== 2) return base;
+    d.accounts.forEach(a => {
+      if (!Array.isArray(a.owned)) a.owned = base.accounts[0].owned.slice();
+      a.equip = Object.assign({ car: 'car1', paint: 'paint1', trail: 'trail1', wheel: 'wheel1' }, a.equip || {});
+      a.coins = +a.coins || 0;
+      a.races = +a.races || 0;
+      a.wins = +a.wins || 0;
+    });
+    return { accounts: d.accounts, laps: d.laps === 5 ? 5 : 3, active: d.active === 1 ? 1 : 0 };
+  } catch (e) { return DEFAULT_SAVE(); }
 }
 function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
 }
 
-/* ==================== 车辆数据 ==================== */
-const KARTS = [
-  { id: 'k1', name: '练习卡丁车', cmd: '新手友好，手感均衡', price: 0, color: '#3b82f6',
-    speed: 1.00, accel: 1.00, drift: 1.00 },
-  { id: 'k2', name: '棉花糖 SR', cmd: '直线快，漂移略滑', price: 1200, color: '#f472b6',
-    speed: 1.06, accel: 1.03, drift: 0.96 },
-  { id: 'k3', name: '熊猫 Z7', cmd: '过弯稳，蓄力快', price: 2600, color: '#22d3ee',
-    speed: 1.01, accel: 1.00, drift: 1.12 },
-  { id: 'k4', name: '黑骑士 R4', cmd: '全面强化，容错低', price: 6800, color: '#111827',
-    speed: 1.10, accel: 1.05, drift: 1.05 }
+/* ==================== 商品目录 ==================== */
+const CATS = [
+  { k: 'car', t: '车辆' },
+  { k: 'paint', t: '涂装' },
+  { k: 'trail', t: '尾焰' },
+  { k: 'wheel', t: '轮毂' }
 ];
-const kartOf = id => KARTS.find(k => k.id === id) || KARTS[0];
+
+const CATALOG = {
+  car: [
+    { id: 'car1', name: '练习卡丁车', desc: '新手车，手感均衡', price: 0, color: '#3b82f6', speed: 1.00, accel: 1.00, drift: 1.00 },
+    { id: 'car2', name: '棉花糖 SR', desc: '直线快，过弯略滑', price: 1200, color: '#f472b6', speed: 1.06, accel: 1.02, drift: 0.96 },
+    { id: 'car3', name: '熊猫 Z7', desc: '过弯稳，蓄力快', price: 2600, color: '#22d3ee', speed: 1.01, accel: 1.00, drift: 1.12 },
+    { id: 'car4', name: '玉兔 Z7', desc: '均衡偏漂移，好上手', price: 3400, color: '#a3e635', speed: 1.03, accel: 1.03, drift: 1.06 },
+    { id: 'car5', name: '尖峰 SR', desc: '极速凶猛，容错低', price: 4200, color: '#f59e0b', speed: 1.09, accel: 1.04, drift: 0.94 },
+    { id: 'car6', name: '黑骑士 R4', desc: '全面强化', price: 6800, color: '#1f2937', speed: 1.10, accel: 1.06, drift: 1.04 },
+    { id: 'car7', name: '合金 R4', desc: '六边形战士，顶级', price: 9800, color: '#94a3b8', speed: 1.12, accel: 1.08, drift: 1.08 },
+    { id: 'car8', name: '爆烈 Z7', desc: '极限车速，漂移生硬', price: 15000, color: '#dc2626', speed: 1.16, accel: 1.10, drift: 0.90 }
+  ],
+  paint: [
+    { id: 'paint1', name: '原厂漆', desc: '保留车辆出厂配色', price: 0, color: null },
+    { id: 'paint2', name: '森野绿', desc: '车身改为森野绿', price: 300, color: '#34d399' },
+    { id: 'paint3', name: '熔岩橙', desc: '车身改为熔岩橙', price: 300, color: '#fb7185' },
+    { id: 'paint4', name: '极夜黑', desc: '车身改为极夜黑', price: 600, color: '#111827' },
+    { id: 'paint5', name: '电光青', desc: '车身改为电光青', price: 800, color: '#22d3ee' },
+    { id: 'paint6', name: '樱花粉', desc: '车身改为樱花粉', price: 800, color: '#f9a8d4' },
+    { id: 'paint7', name: '星河紫', desc: '车身改为星河紫', price: 1500, color: '#a78bfa' }
+  ],
+  trail: [
+    { id: 'trail1', name: '标准紫焰', desc: '默认加速尾焰', price: 0, colors: ['#8b5cf6', '#4fa8ff', '#ffffff'] },
+    { id: 'trail2', name: '冰蓝尾流', desc: '冷色尾焰', price: 600, colors: ['#38e1ff', '#a5f3fc', '#ffffff'] },
+    { id: 'trail3', name: '熔岩喷流', desc: '火色尾焰', price: 600, colors: ['#ff5a00', '#ffb020', '#ffffff'] },
+    { id: 'trail4', name: '黄金轰鸣', desc: '金色尾焰', price: 1200, colors: ['#ffd166', '#fff3c4', '#ffffff'] },
+    { id: 'trail5', name: '彩虹霓虹', desc: '四色循环尾焰', price: 2200, colors: ['#ff5f9e', '#38e1ff', '#a3e635', '#fbbf24'] }
+  ],
+  wheel: [
+    { id: 'wheel1', name: '标配轮胎', desc: '原厂轮毂', price: 0, color: '#1b2740', accel: 1.00, drift: 1.00 },
+    { id: 'wheel2', name: '银钢轮毂', desc: '加速 +2%', price: 400, color: '#cbd5e1', accel: 1.02, drift: 1.00 },
+    { id: 'wheel3', name: '熔金轮毂', desc: '加速 +4%', price: 900, color: '#fbbf24', accel: 1.04, drift: 1.00 },
+    { id: 'wheel4', name: '幻彩轮毂', desc: '漂移 +3%，加速 +1%', price: 1600, color: '#a78bfa', accel: 1.01, drift: 1.03 }
+  ]
+};
+
+function itemOf(id) {
+  for (const k in CATALOG) {
+    const f = CATALOG[k].find(x => x.id === id);
+    if (f) return f;
+  }
+  return CATALOG.car[0];
+}
+
+/* 把账号的装备合成为实际出场参数 */
+function setupOf(acc) {
+  const car = itemOf(acc.equip.car);
+  const paint = itemOf(acc.equip.paint);
+  const trail = itemOf(acc.equip.trail);
+  const wheel = itemOf(acc.equip.wheel);
+  return {
+    carName: car.name,
+    color: paint.color || car.color,
+    trail: trail.colors,
+    wheelColor: wheel.color,
+    speed: car.speed,
+    accel: car.accel * wheel.accel,
+    drift: car.drift * wheel.drift
+  };
+}
 
 /* 充值密码 */
 const RECHARGE_PASS = '122334';
-
 /* 充值套餐 */
 const PACKS = [
   { price: 6, coin: 600, bonus: '' },
@@ -625,7 +776,21 @@ function spawnParticles(x, y, n, opts) {
 class Kart {
   constructor(i, color, name) {
     this.i = i; this.color = color; this.name = name;
+    this.bodyColor = color;
+    this.wheelColor = '#1b2740';
+    this.trailColors = ['#8b5cf6', '#4fa8ff', '#ffffff'];
+    this.speedMul = 1; this.accelMul = 1; this.driftMul = 1;
     this.reset();
+  }
+  /* 套用账号装备：车辆性能 + 涂装 + 尾焰 + 轮毂 */
+  applySetup(st) {
+    this.color = st.color;
+    this.bodyColor = st.color;
+    this.wheelColor = st.wheelColor;
+    this.trailColors = st.trail;
+    this.speedMul = st.speed;
+    this.accelMul = st.accel;
+    this.driftMul = st.drift;
   }
   reset() {
     const s0 = L - 62;
@@ -699,13 +864,13 @@ class Kart {
     }
 
     const boosting = this.boostTimer > 0;
-    const maxS = CFG.maxSpeed * (boosting ? CFG.boostMul : 1) * (this.offroad ? 0.55 : 1) * (this.drifting ? 0.94 : 1);
-    if (this.speed < maxS) this.speed += CFG.accel * dt;
+    const maxS = CFG.maxSpeed * this.speedMul * (boosting ? CFG.boostMul : 1) * (this.offroad ? 0.55 : 1) * (this.drifting ? 0.94 : 1);
+    if (this.speed < maxS) this.speed += CFG.accel * this.accelMul * dt;
     else this.speed -= CFG.decel * 0.55 * dt;
     this.speed = clamp(this.speed, 0, maxS * 1.04);
     if (spinning) this.speed = Math.min(this.speed, 70);
 
-    const turnRate = this.drifting ? CFG.driftTurn : CFG.turnRate;
+    const turnRate = (this.drifting ? CFG.driftTurn : CFG.turnRate) * this.driftMul;
     const grip = clamp(this.speed / CFG.maxSpeed * 1.6, 0.4, 1);
     if (!spinning) {
       this.angle += steer * turnRate * grip * dt;
@@ -751,7 +916,7 @@ class Kart {
     if (boosting) {
       spawnParticles(this.x - Math.cos(this.angle) * 22, this.y - Math.sin(this.angle) * 22, 2, {
         angle: this.angle + Math.PI, spread: 0.35, min: 80, max: 200, life: 0.28,
-        size: [3, 6], colors: ['#8b5cf6', '#4fa8ff', '#ffffff']
+        size: [3, 6], colors: this.trailColors
       });
     }
   }
@@ -770,14 +935,14 @@ class Kart {
     ctx.rotate(this.angle + this.spinAngle);
     ctx.scale(s, s);
 
-    ctx.fillStyle = '#1b2740';
+    ctx.fillStyle = this.wheelColor;
     rr(ctx, len / 2 - 14, -wid / 2 - 3, 11, 7, 3); ctx.fill();
     rr(ctx, len / 2 - 14, wid / 2 - 4, 11, 7, 3); ctx.fill();
     rr(ctx, -len / 2 + 3, -wid / 2 - 4, 12, 8, 3); ctx.fill();
     rr(ctx, -len / 2 + 3, wid / 2 - 4, 12, 8, 3); ctx.fill();
 
     const g = ctx.createLinearGradient(-len / 2, -wid / 2, len / 2, wid / 2);
-    g.addColorStop(0, this.color);
+    g.addColorStop(0, this.bodyColor);
     g.addColorStop(1, '#ffffff');
     ctx.fillStyle = g;
     rr(ctx, -len / 2 + 2, -wid / 2 + 1, len - 4, wid - 2, 9);
@@ -1364,7 +1529,6 @@ function render() {
 
 /* ==================== 大厅 UI ==================== */
 const ui = $('ui'), views = $('views');
-const coinNum = $('coinNum');
 
 function toast(msg) {
   const el = $('toast');
@@ -1379,16 +1543,39 @@ function go(view) {
   views.scrollTop = 0;
 }
 
-function refreshCoins() { coinNum.textContent = save.coins.toLocaleString('en-US'); }
+const accOf = i => save.accounts[i];
+const activeAcc = () => save.accounts[save.active];
 
-function refreshCarCard() {
-  const k = kartOf(save.selected);
-  $('carName').textContent = k.name;
-  $('carCmd').textContent = k.cmd;
-  $('stSpeed').style.width = Math.round(clamp((k.speed - 0.94) / 0.18, 0.08, 1) * 100) + '%';
-  $('stAccel').style.width = Math.round(clamp((k.accel - 0.94) / 0.18, 0.08, 1) * 100) + '%';
-  $('stDrift').style.width = Math.round(clamp((k.drift - 0.9) / 0.24, 0.08, 1) * 100) + '%';
-  drawCarPreview($('previewCar'), k.color, 1.35);
+function setActive(i) {
+  save.active = i;
+  persist();
+  renderLobby(); renderGarage(); renderCharge();
+}
+
+/* 账号选择条（商城 / 充值共用） */
+function renderAccBar(el) {
+  el.innerHTML = '';
+  save.accounts.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.className = 'accchip' + (i === save.active ? ' on' : '');
+    b.innerHTML = `<span class="acc-badge p${i + 1}">P${i + 1}</span>${a.name}<em>${a.coins.toLocaleString('en-US')} K</em>`;
+    b.onclick = () => {
+      setActive(i);
+      beep(620, 0.06, 'triangle', 0.04);
+    };
+    el.appendChild(b);
+  });
+}
+
+/* 大厅两侧账号面板 */
+function renderLobby() {
+  save.accounts.forEach((a, i) => {
+    const st = setupOf(a);
+    $('lbName' + i).textContent = a.name;
+    $('lbCoins' + i).textContent = a.coins.toLocaleString('en-US');
+    $('lbCarName' + i).textContent = st.carName;
+    drawCarPreview($('lbCar' + i), st.color, 1.5);
+  });
 }
 
 /* 车辆预览小画布 */
@@ -1441,49 +1628,121 @@ function drawCarPreview(cv, color, zoom) {
   c.restore();
 }
 
-/* 车库列表 */
+/* ==================== 商城 ==================== */
+let cat = 'car';
+
 function renderGarage() {
-  const box = $('carList');
+  renderAccBar($('accBar'));
+
+  const tabs = $('catTabs');
+  tabs.innerHTML = '';
+  CATS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (c.k === cat ? ' on' : '');
+    b.textContent = `${c.t} · ${CATALOG[c.k].length}`;
+    b.onclick = () => { cat = c.k; renderGarage(); };
+    tabs.appendChild(b);
+  });
+
+  const a = activeAcc();
+  const type = cat;
+  const box = $('itemList');
   box.innerHTML = '';
-  KARTS.forEach(k => {
-    const owned = save.owned.includes(k.id);
-    const picked = save.selected === k.id;
+  CATALOG[type].forEach(item => {
+    const owned = a.owned.includes(item.id);
+    const picked = a.equip[type] === item.id;
     const el = document.createElement('div');
-    el.className = 'car' + (owned ? ' owned' : '') + (picked ? ' picked' : '');
+    el.className = 'item' + (owned ? ' owned' : '') + (picked ? ' picked' : '');
     el.innerHTML = `
-      <h4>${k.name}</h4>
-      <div class="cmd">${k.cmd}</div>
-      <div class="mini-stage"><canvas></canvas></div>
-      <div class="stat"><span>速度</span><div class="bar"><i style="width:${Math.round(clamp((k.speed - 0.94) / 0.18, .08, 1) * 100)}%"></i></div></div>
-      <div class="stat"><span>加速</span><div class="bar"><i style="width:${Math.round(clamp((k.accel - 0.94) / 0.18, .08, 1) * 100)}%"></i></div></div>
-      <div class="stat"><span>漂移</span><div class="bar"><i style="width:${Math.round(clamp((k.drift - 0.9) / 0.24, .08, 1) * 100)}%"></i></div></div>
-      <button class="buy ${owned ? (picked ? 'eq' : '') : 'primary'}">
-        ${owned ? (picked ? '已出战中' : '选择出战') : '解锁 · ' + k.price.toLocaleString('en-US') + ' K'}
-      </button>
+      <div class="itop">
+        <span class="iname">${item.name}</span>
+        ${owned ? '' : `<span class="iprice"><span class="coin">K</span>${item.price.toLocaleString('en-US')}</span>`}
+      </div>
+      <div class="idesc">${item.desc || ''}</div>
+      <div class="istage"><canvas></canvas></div>
+      <button class="buy ${picked ? 'eq' : owned ? '' : 'primary'}">${picked ? '装备中' : owned ? '装备' : '购买'}</button>
     `;
     box.appendChild(el);
-    requestAnimationFrame(() => drawCarPreview(el.querySelector('canvas'), k.color, 1.15));
-    el.querySelector('button').onclick = () => {
-      if (owned) {
-        save.selected = k.id;
-        persist(); refreshCarCard(); renderGarage();
-        toast('已换上 ' + k.name);
-        beep(760, 0.12, 'triangle', 0.05, 980);
-      } else {
-        if (save.coins < k.price) { toast('K 币不足，去充值页面看看'); beep(180, 0.18, 'square', 0.06); go('charge'); return; }
-        save.coins -= k.price;
-        save.owned.push(k.id);
-        save.selected = k.id;
-        persist(); refreshCoins(); refreshCarCard(); renderGarage();
-        toast('成功解锁 ' + k.name);
-        beep(880, 0.14, 'triangle', 0.06, 1320);
-      }
-    };
+    requestAnimationFrame(() => drawItemPreview(el.querySelector('.istage canvas'), type, item, a));
+    el.querySelector('button').onclick = () => buyOrEquip(type, item);
   });
 }
 
-/* 充值列表 */
-function renderPacks() {
+/* 商品缩略图 */
+function drawItemPreview(cv, type, item, acc) {
+  const w = cv.clientWidth || 200, h = cv.clientHeight || 84;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+
+  if (type === 'trail') {
+    for (let i = 0; i < 22; i++) {
+      const t = i / 21;
+      c.globalAlpha = 0.18 + t * 0.82;
+      c.fillStyle = item.colors[i % item.colors.length];
+      c.beginPath();
+      c.arc(12 + t * (w - 24), h / 2 + Math.sin(t * 8) * 9, 2 + (1 - t) * 5, 0, TAU);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    return;
+  }
+
+  if (type === 'wheel') {
+    c.save();
+    c.translate(w / 2, h / 2);
+    c.fillStyle = '#0b1322';
+    c.beginPath(); c.arc(0, 0, 26, 0, TAU); c.fill();
+    c.strokeStyle = item.color;
+    c.lineWidth = 4;
+    for (let i = 0; i < 5; i++) {
+      const ang = i * TAU / 5;
+      c.beginPath();
+      c.moveTo(Math.cos(ang) * 6, Math.sin(ang) * 6);
+      c.lineTo(Math.cos(ang) * 23, Math.sin(ang) * 23);
+      c.stroke();
+    }
+    c.fillStyle = item.color;
+    c.beginPath(); c.arc(0, 0, 7, 0, TAU); c.fill();
+    c.restore();
+    return;
+  }
+
+  const color = type === 'paint' ? (item.color || itemOf(acc.equip.car).color) : item.color;
+  drawCarPreview(cv, color, 1.15);
+}
+
+function buyOrEquip(type, item) {
+  const a = activeAcc();
+  const owned = a.owned.includes(item.id);
+  if (!owned) {
+    if (a.coins < item.price) {
+      toast(`P${save.active + 1} K 币不足，去充值看看`);
+      beep(180, 0.18, 'square', 0.06);
+      go('charge');
+      renderCharge();
+      return;
+    }
+    a.coins -= item.price;
+    a.owned.push(item.id);
+    toast(`P${save.active + 1} 解锁 ${item.name}`);
+    beep(880, 0.14, 'triangle', 0.06, 1320);
+  } else {
+    toast(`P${save.active + 1} 换上 ${item.name}`);
+    beep(760, 0.12, 'triangle', 0.05, 980);
+  }
+  a.equip[type] = item.id;
+  persist();
+  renderLobby(); renderGarage(); renderCharge();
+}
+
+/* ==================== 充值 ==================== */
+function renderCharge() {
+  renderAccBar($('accBar2'));
+  $('chargeWho').textContent = `P${save.active + 1} · ${activeAcc().name}`;
   const box = $('packList');
   box.innerHTML = '';
   PACKS.forEach(p => {
@@ -1517,7 +1776,7 @@ function closePw() {
 }
 function confirmPw() {
   const v = pwInput.value.trim();
-  if (v.length !== 6 || !/^\d{6}$/.test(v)) {
+  if (!/^\d{6}$/.test(v)) {
     pwErr.textContent = '请输入 6 位数字密码';
     beep(200, 0.14, 'square', 0.06);
     return;
@@ -1529,14 +1788,14 @@ function confirmPw() {
     return;
   }
   const pack = pendingPack;
-  save.coins += pack.coin;
+  const a = activeAcc();
+  a.coins += pack.coin;
   persist();
-  refreshCoins();
   closePw();
-  toast(`充值成功 +${pack.coin.toLocaleString('en-US')} K`);
+  toast(`P${save.active + 1} 到账 +${pack.coin.toLocaleString('en-US')} K`);
   beep(720, 0.1, 'triangle', 0.06, 1080);
   setTimeout(() => beep(980, 0.16, 'triangle', 0.06, 1320), 90);
-  renderGarage();
+  renderLobby(); renderGarage(); renderCharge();
 }
 $('pwOk').onclick = confirmPw;
 $('pwCancel').onclick = closePw;
@@ -1547,25 +1806,18 @@ pwInput.addEventListener('keydown', e => {
 pwModal.addEventListener('click', e => { if (e.target === pwModal) closePw(); });
 
 /* ==================== 比赛流程 ==================== */
-function applyKartStats() {
-  const k = kartOf(save.selected);
-  CFG.maxSpeed = 345 * k.speed;
-  CFG.accel = 660 * k.accel;
-  CFG.turnRate = 2.55 * k.drift;
-  CFG.driftTurn = 3.55 * k.drift;
-}
-
 function startRace() {
-  applyKartStats();
   CFG.laps = save.laps;
   document.body.classList.add('racing');
   $('result').classList.remove('on');
   resize();
   makeWorld();
-  const color = kartOf(save.selected).color;
-  G.karts[0].color = color;
-  G.karts[1].color = '#ef4444';
-  G.karts.forEach(k => k.reset());
+  G.karts.forEach((k, i) => {
+    const a = accOf(i);
+    k.applySetup(setupOf(a));
+    k.name = `P${i + 1} · ${a.name}`;
+    k.reset();
+  });
   G.countdown = 3.4;
   G.raceTime = 0;
   G.state = 'countdown';
@@ -1576,7 +1828,7 @@ function backToLobby() {
   G.state = 'menu';
   document.body.classList.remove('racing');
   $('result').classList.remove('on');
-  refreshCoins(); refreshCarCard();
+  renderLobby(); renderGarage(); renderCharge();
   go('lobby');
 }
 
@@ -1586,17 +1838,16 @@ function showResult() {
     const bt = b.finished ? b.finishTime : 9999;
     return at - bt;
   });
-  const win = order[0];
-  const winKart = G.karts.indexOf(win) === 0 ? 0 : 1;
-
-  save.races++;
-  const reward = 320;
-  const bonus = 200;
-  save.coins += reward * 2 + bonus;
-  if (winKart === 0) save.wins++;
+  const reward = 320, bonus = 200;
+  order.forEach((k, i) => {
+    const a = save.accounts[G.karts.indexOf(k)];
+    a.coins += reward + (i === 0 ? bonus : 0);
+    a.races++;
+    if (i === 0) a.wins++;
+  });
   persist();
 
-  $('rTitle').textContent = win.name + ' 获胜';
+  $('rTitle').textContent = order[0].name + ' 获胜';
   const list = $('rList');
   list.innerHTML = '';
   order.forEach((k, i) => {
@@ -1628,24 +1879,29 @@ $('lapSeg').addEventListener('click', e => {
   beep(620, 0.07, 'triangle', 0.04);
 });
 
-/* 导航 */
-document.querySelectorAll('[data-go]').forEach(b => {
-  b.onclick = () => { go(b.dataset.go); if (b.dataset.go === 'garage') renderGarage(); };
+/* 大厅里每个账号自己的车库 / 充值入口 */
+document.querySelectorAll('[data-open]').forEach(b => {
+  b.onclick = () => {
+    setActive(+b.dataset.acc);
+    go(b.dataset.open);
+  };
 });
-$('btnRename').onclick = () => {
-  const n = prompt('输入车手昵称', save.name);
+$('rename0').onclick = () => renameAcc(0);
+$('rename1').onclick = () => renameAcc(1);
+
+function renameAcc(i) {
+  const n = prompt(`输入 P${i + 1} 的车手昵称`, save.accounts[i].name);
   if (n && n.trim()) {
-    save.name = n.trim().slice(0, 8);
+    save.accounts[i].name = n.trim().slice(0, 8);
     persist();
-    if (G.karts[0]) G.karts[0].name = 'P1 · ' + save.name;
+    renderLobby(); renderGarage(); renderCharge();
     toast('昵称已更新');
   }
-};
+}
 
 /* ESC 退出比赛 */
 addEventListener('keydown', e => {
   if (e.code === 'Escape' && (G.state === 'countdown' || G.state === 'racing')) backToLobby();
-  if (e.code === 'Enter' && G.state === 'menu' && !pwModal.classList.contains('hide')) return;
 });
 
 /* ==================== 主循环 ==================== */
@@ -1673,16 +1929,24 @@ function loop(now) {
 
 /* ==================== 启动 ==================== */
 G.karts = [
-  new Kart(0, kartOf(save.selected).color, 'P1 · ' + save.name),
-  new Kart(1, '#ef4444', 'P2')
+  new Kart(0, '#3b82f6'),
+  new Kart(1, '#ef4444')
 ];
 makeWorld();
 resize();
-refreshCoins();
-refreshCarCard();
+renderLobby();
 renderGarage();
-renderPacks();
+renderCharge();
 [...$('lapSeg').children].forEach(b => b.classList.toggle('on', +b.dataset.laps === save.laps));
+
+$('btnReset').onclick = () => {
+  if (!confirm('清空两个账号的存档，从零开始？')) return;
+  save = DEFAULT_SAVE();
+  persist();
+  renderLobby(); renderGarage(); renderCharge();
+  toast('存档已重置');
+};
+
 requestAnimationFrame(loop);
 
 })();
