@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双人卡丁车 · 同屏对战</title>
+<style>
+  :root{
+    --bg:#eef3fa; --card:#ffffff; --ink:#1b2a4a; --sub:#6b7a99;
+    --p1:#3b82f6; --p2:#8b5cf6; --line:#e5ecf8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);user-select:none}
+  #stage{position:fixed;inset:0}
+  canvas{display:block;width:100%;height:100%}
+
+  #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(238,243,250,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:opacity .25s ease;padding:20px}
+  #overlay.hide{opacity:0;pointer-events:none}
+
+  .card{width:min(700px,94vw);background:var(--card);border-radius:26px;padding:34px 38px 30px;
+    box-shadow:0 24px 70px rgba(27,42,74,.16),0 2px 8px rgba(27,42,74,.06);
+    animation:pop .28s cubic-bezier(.2,.9,.3,1.3)}
+  @keyframes pop{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+
+  .eyebrow{font-size:12px;letter-spacing:.18em;color:var(--sub);text-transform:uppercase;font-weight:600}
+  h1{margin:8px 0 6px;font-size:34px;letter-spacing:-.02em}
+  .sub{margin:0 0 22px;color:var(--sub);font-size:14px;line-height:1.6}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .col{border-radius:18px;padding:16px 18px;background:#f7faff;border:1px solid var(--line)}
+  .col.p1{background:linear-gradient(160deg,#f2f7ff,#eaf2ff)}
+  .col.p2{background:linear-gradient(160deg,#f8f4ff,#f1ecff)}
+  .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;
+    padding:4px 12px;border-radius:999px;margin-bottom:12px}
+  .col.p1 .badge{background:var(--p1)}
+  .col.p2 .badge{background:var(--p2)}
+  .col ul{margin:0;padding:0;list-style:none}
+  .col li{font-size:13.5px;color:#2c3e63;line-height:2.1;display:flex;align-items:center;gap:6px}
+  kbd{display:inline-block;min-width:26px;text-align:center;padding:2px 7px;border-radius:7px;
+    background:#fff;border:1px solid #d8e3f5;border-bottom-width:2px;
+    font-family:inherit;font-size:12px;font-weight:600;color:#3a4a6b}
+
+  .foot{margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  button{appearance:none;border:0;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;
+    color:#fff;padding:13px 30px;border-radius:14px;letter-spacing:.02em;
+    background:linear-gradient(135deg,#4f7dff,#8b5cf6);
+    box-shadow:0 8px 22px rgba(79,125,255,.32);transition:transform .12s,box-shadow .12s}
+  button:active{transform:translateY(1px) scale(.99);box-shadow:0 4px 14px rgba(79,125,255,.28)}
+  .hint{font-size:12.5px;color:#8c9ab8}
+
+  .result-time{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+  .rt{border-radius:16px;padding:14px 16px;background:#f7faff;border:1px solid var(--line)}
+  .rt .who{font-size:12px;font-weight:700;letter-spacing:.08em}
+  .rt .t{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .rt.win{box-shadow:0 0 0 2px rgba(79,125,255,.35) inset}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game"></canvas></div>
+<div id="overlay"><div class="card" id="card"></div></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ==================== 基础工具 ==================== */
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp  = (a, b, t) => a + (b - a) * t;
+const rnd   = (a, b) => a + Math.random() * (b - a);
+const TAU   = Math.PI * 2;
+
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ==================== 参数 ==================== */
+const CFG = {
+  trackWidth: 126,
+  maxSpeed:   345,
+  accel:      660,
+  decel:      950,
+  turnRate:   2.55,
+  driftTurn:  3.55,
+  driftMin:   155,
+  boostMul:   1.62,
+  laps:       3,
+  kartLen:    40,
+  kartWid:    25
+};
+
+/* ==================== 赛道（闭合 Catmull-Rom 曲线） ==================== */
+const CTRL = [
+  { x: 300, y: 235 }, { x: 760, y: 150 }, { x: 1225, y: 212 },
+  { x: 1450, y: 440 }, { x: 1328, y: 700 }, { x: 985, y: 802 },
+  { x: 700, y: 688 }, { x: 432, y: 792 }, { x: 208, y: 612 },
+  { x: 190, y: 412 }
+];
+
+function catmull(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return {
+    x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t +
+        (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+        (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+    y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t +
+        (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+        (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
+  };
+}
+
+const SX = [], SY = [], SS = [], SA = [], SNX = [], SNY = [];
+let L = 0;                      // 赛道总长
+let trackPath = null;
+let bounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+
+(function buildTrack() {
+  const dense = [];
+  const N = CTRL.length, STEP = 26;
+  for (let i = 0; i < N; i++) {
+    const p0 = CTRL[(i - 1 + N) % N], p1 = CTRL[i];
+    const p2 = CTRL[(i + 1) % N],     p3 = CTRL[(i + 2) % N];
+    for (let j = 0; j < STEP; j++) dense.push(catmull(p0, p1, p2, p3, j / STEP));
+  }
+  const M = dense.length;
+  let acc = 0;
+  for (let i = 0; i < M; i++) {
+    const a = dense[i], b = dense[(i + 1) % M];
+    SX.push(a.x); SY.push(a.y); SS.push(acc);
+    acc += Math.hypot(b.x - a.x, b.y - a.y);
+  }
+  L = acc;
+
+  for (let i = 0; i < M; i++) {
+    const a = dense[(i - 1 + M) % M], b = dense[(i + 1) % M];
+    let tx = b.x - a.x, ty = b.y - a.y;
+    const len = Math.hypot(tx, ty) || 1;
+    tx /= len; ty /= len;
+    SA.push(Math.atan2(ty, tx));
+    SNX.push(-ty); SNY.push(tx);
+  }
+
+  // 包围盒（留出路面宽度）
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  for (let i = 0; i < M; i++) {
+    minX = Math.min(minX, SX[i]); maxX = Math.max(maxX, SX[i]);
+    minY = Math.min(minY, SY[i]); maxY = Math.max(maxY, SY[i]);
+  }
+  bounds = { minX, minY, maxX, maxY };
+
+  trackPath = new Path2D();
+  trackPath.moveTo(SX[0], SY[0]);
+  for (let i = 1; i < M; i++) trackPath.lineTo(SX[i], SY[i]);
+  trackPath.closePath();
+})();
+
+function pointAt(s) {
+  s = ((s % L) + L) % L;
+  let i = 0;
+  while (i < SS.length - 1 && SS[i + 1] <= s) i++;
+  const j = (i + 1) % SS.length;
+  const segLen = (j === 0 ? L - SS[i] : SS[j] - SS[i]) || 1;
+  const t = clamp((s - SS[i]) / segLen, 0, 1);
+  return {
+    x: lerp(SX[i], SX[j], t), y: lerp(SY[i], SY[j], t),
+    a: SA[i], nx: SNX[i], ny: SNY[i]
+  };
+}
+
+function nearest(x, y) {
+  let best = Infinity, bi = 0;
+  for (let i = 0; i < SX.length; i++) {
+    const dx = x - SX[i], dy = y - SY[i];
+    const d = dx * dx + dy * dy;
+    if (d < best) { best = d; bi = i; }
+  }
+  return {
+    px: SX[bi], py: SY[bi], s: SS[bi],
+    dist: Math.sqrt(best), a: SA[bi], nx: SNX[bi], ny: SNY[bi], i: bi
+  };
+}
+
+/* ==================== 音效（现场合成，无外部文件） ==================== */
+const AC = { ctx: null };
+function audioCtx() {
+  if (!AC.ctx) {
+    try { AC.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+  }
+  return AC.ctx;
+}
+function beep(freq, dur = 0.1, type = 'square', vol = 0.06, toFreq) {
+  const ac = audioCtx(); if (!ac) return;
+  const t = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (toFreq) o.frequency.exponentialRampToValueAtTime(toFreq, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+
+/* ==================== 键盘输入 ==================== */
+const keys = new Set();
+const justPressed = new Set();
+const BLOCK = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
+
+addEventListener('keydown', e => {
+  if (BLOCK.has(e.code)) e.preventDefault();
+  if (!e.repeat) justPressed.add(e.code);
+  keys.add(e.code);
+  audioCtx();
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+
+function inputOf(i) {
+  return i === 0
+    ? { left: keys.has('KeyA'), right: keys.has('KeyD'), drift: keys.has('ShiftLeft') }
+    : { left: keys.has('ArrowLeft'), right: keys.has('ArrowRight'), drift: keys.has('ShiftRight') };
+}
+
+/* ==================== 画布与视角 ==================== */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let CW = 0, CH = 0, view = { scale: 1, ox: 0, oy: 0 };
+
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  CW = canvas.clientWidth || innerWidth || 1280;
+  CH = canvas.clientHeight || innerHeight || 800;
+  canvas.width = Math.round(CW * dpr);
+  canvas.height = Math.round(CH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  computeView();
+}
+
+function computeView() {
+  const pad = CFG.trackWidth * 0.85 + 30;
+  const minX = bounds.minX - pad, maxX = bounds.maxX + pad;
+  const minY = bounds.minY - pad, maxY = bounds.maxY + pad;
+  const w = maxX - minX, h = maxY - minY;
+  const scale = Math.min(CW / w, CH / h);
+  view.scale = scale;
+  view.ox = CW / 2 - ((minX + maxX) / 2) * scale;
+  view.oy = CH / 2 - ((minY + maxY) / 2) * scale;
+}
+addEventListener('resize', () => { resize(); });
+
+/* ==================== 粒子 ==================== */
+function spawnParticles(x, y, n, opts) {
+  for (let i = 0; i < n; i++) {
+    const a = opts.angle !== undefined ? opts.angle + rnd(-opts.spread, opts.spread) : rnd(0, TAU);
+    const sp = rnd(opts.min, opts.max);
+    G.particles.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: opts.life, max: opts.life,
+      size: rnd(opts.size[0], opts.size[1]),
+      color: opts.colors[Math.floor(Math.random() * opts.colors.length)]
+    });
+  }
+}
+
+/* ==================== 卡丁车 ==================== */
+class Kart {
+  constructor(i, color, name) {
+    this.i = i; this.color = color; this.name = name;
+    this.reset();
+  }
+  reset() {
+    const s0 = L - 62;
+    const p = pointAt(s0);
+    const side = this.i === 0 ? -1 : 1;
+    this.x = p.x + p.nx * 40 * side;
+    this.y = p.y + p.ny * 40 * side;
+    this.angle = p.a;
+    this.speed = 0;
+    this.spinAngle = 0;
+    this.drifting = false;
+    this.driftCharge = 0;
+    this.driftDir = 1;
+    this.boostTimer = 0;
+    this.spinTimer = 0;
+    this.bump = 0;
+    this.offroad = false;
+    this.item = null;
+    this.padCd = 0;
+    this.itemCd = 0;
+    this.lastS = s0;
+    this.progress = s0;
+    this.startS = s0;
+    this.lapRaw = 0;
+    this.finished = false;
+    this.finishTime = 0;
+    this.rank = this.i + 1;
+  }
+  boost(dur) {
+    this.boostTimer = Math.max(this.boostTimer, dur);
+    beep(520, 0.16, 'sawtooth', 0.05, 900);
+  }
+  hit() {
+    if (this.spinTimer > 0.35) return;
+    this.spinTimer = 0.95;
+    this.speed *= 0.35;
+    this.drifting = false;
+    this.driftCharge = 0;
+    beep(180, 0.22, 'square', 0.07, 70);
+    spawnParticles(this.x, this.y, 14, {
+      min: 60, max: 200, life: 0.5, spread: 1.2,
+      size: [3, 7], colors: ['#ffd166', '#ff8a5b', '#ffffff']
+    });
+  }
+  update(dt, inp) {
+    this.bump = Math.max(0, this.bump - dt * 3);
+    if (this.boostTimer > 0) this.boostTimer -= dt;
+    if (this.spinTimer > 0) this.spinTimer -= dt;
+    if (this.padCd > 0) this.padCd -= dt;
+    if (this.itemCd > 0) this.itemCd -= dt;
+
+    const spinning = this.spinTimer > 0;
+    let steer = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+    if (spinning) steer = 0;
+
+    /* --- 漂移蓄力与小喷 --- */
+    if (!spinning) {
+      if (inp.drift && this.speed > CFG.driftMin && steer !== 0 && !this.drifting) {
+        this.drifting = true; this.driftDir = steer; this.driftCharge = 0;
+      }
+      if (this.drifting) {
+        if (!inp.drift || this.speed < CFG.driftMin * 0.55) {
+          if (this.driftCharge > 1.55) this.boost(1.0);
+          else if (this.driftCharge > 0.7) this.boost(0.55);
+          this.drifting = false; this.driftCharge = 0;
+        } else {
+          if (steer !== 0) this.driftCharge += dt;
+        }
+      }
+    } else {
+      this.drifting = false; this.driftCharge = 0;
+    }
+
+    /* --- 速度 --- */
+    const boosting = this.boostTimer > 0;
+    const maxS = CFG.maxSpeed * (boosting ? CFG.boostMul : 1) * (this.offroad ? 0.55 : 1) * (this.drifting ? 0.94 : 1);
+    if (this.speed < maxS) this.speed += CFG.accel * dt;
+    else this.speed -= CFG.decel * 0.55 * dt;
+    this.speed = clamp(this.speed, 0, maxS * 1.04);
+    if (spinning) this.speed = Math.min(this.speed, 70);
+
+    /* --- 转向 --- */
+    const turnRate = this.drifting ? CFG.driftTurn : CFG.turnRate;
+    const grip = clamp(this.speed / CFG.maxSpeed * 1.6, 0.4, 1);
+    if (!spinning) {
+      this.angle += steer * turnRate * grip * dt;
+      if (this.drifting) this.angle += this.driftDir * 0.35 * dt; // 漂移内切
+    }
+    if (spinning) this.spinAngle += dt * 17;
+
+    /* --- 位移 --- */
+    this.x += Math.cos(this.angle) * this.speed * dt;
+    this.y += Math.sin(this.angle) * this.speed * dt;
+
+    /* --- 赛道边界 --- */
+    const n = nearest(this.x, this.y);
+    const half = CFG.trackWidth / 2 - 6;
+    this.offroad = n.dist > half;
+    if (n.dist > half) {
+      let vx = this.x - n.px, vy = this.y - n.py;
+      const len = Math.hypot(vx, vy) || 1;
+      vx /= len; vy /= len;
+      this.x = n.px + vx * half;
+      this.y = n.py + vy * half;
+      this.speed *= 0.955;
+      this.bump = 1;
+      if (Math.random() < 0.4) {
+        spawnParticles(this.x, this.y, 2, {
+          min: 30, max: 90, life: 0.35, spread: 1,
+          size: [2, 4], colors: ['#cfd8e8', '#ffffff']
+        });
+      }
+    }
+
+    /* --- 圈数进度 --- */
+    let d = n.s - this.lastS;
+    if (d > L / 2) d -= L;
+    if (d < -L / 2) d += L;
+    this.progress += d;
+    this.lastS = n.s;
+    this.lapRaw = (this.progress - this.startS) / L;
+
+    /* --- 特效粒子 --- */
+    if (this.drifting && this.driftCharge > 0.15) {
+      const c = this.driftCharge > 1.55 ? '#ff9f43' : this.driftCharge > 0.7 ? '#4fa8ff' : '#ffffff';
+      const bx = this.x - Math.cos(this.angle) * 20;
+      const by = this.y - Math.sin(this.angle) * 20;
+      spawnParticles(bx, by, 1, {
+        min: 30, max: 110, life: 0.32, spread: 0.9,
+        size: [2, 5], colors: [c]
+      });
+    }
+    if (boosting) {
+      const bx = this.x - Math.cos(this.angle) * 22;
+      const by = this.y - Math.sin(this.angle) * 22;
+      spawnParticles(bx, by, 2, {
+        angle: this.angle + Math.PI, spread: 0.35, min: 80, max: 200,
+        life: 0.28, size: [3, 6], colors: ['#8b5cf6', '#4fa8ff', '#ffffff']
+      });
+    }
+  }
+  draw() {
+    const len = CFG.kartLen, wid = CFG.kartWid;
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // 阴影
+    ctx.save();
+    ctx.rotate(this.angle);
+    ctx.fillStyle = 'rgba(27,42,74,.14)';
+    rr(ctx, -len / 2 + 2, -wid / 2 + 5, len, wid, 10);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.rotate(this.angle + this.spinAngle);
+
+    // 车轮
+    ctx.fillStyle = '#2b3a55';
+    rr(ctx, len / 2 - 14, -wid / 2 - 3, 11, 7, 3); ctx.fill();
+    rr(ctx, len / 2 - 14, wid / 2 - 4, 11, 7, 3); ctx.fill();
+    rr(ctx, -len / 2 + 3, -wid / 2 - 4, 12, 8, 3); ctx.fill();
+    rr(ctx, -len / 2 + 3, wid / 2 - 4, 12, 8, 3); ctx.fill();
+
+    // 车身
+    const g = ctx.createLinearGradient(-len / 2, -wid / 2, len / 2, wid / 2);
+    g.addColorStop(0, this.color);
+    g.addColorStop(1, '#ffffff');
+    ctx.fillStyle = g;
+    rr(ctx, -len / 2 + 2, -wid / 2 + 1, len - 4, wid - 2, 9);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.stroke();
+
+    // 风挡
+    ctx.fillStyle = 'rgba(27,42,74,.55)';
+    rr(ctx, len / 2 - 18, -wid / 2 + 6, 9, wid - 12, 3);
+    ctx.fill();
+
+    // 车手头盔
+    ctx.beginPath();
+    ctx.arc(-2, 0, 6.5, 0, TAU);
+    ctx.fillStyle = '#1b2a4a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-2, 0, 3, 0, TAU);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    // 加速尾焰
+    if (this.boostTimer > 0) {
+      ctx.beginPath();
+      ctx.moveTo(-len / 2 + 1, -5);
+      ctx.lineTo(-len / 2 - 14 - Math.random() * 8, 0);
+      ctx.lineTo(-len / 2 + 1, 5);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(139,92,246,.85)';
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+/* ==================== 游戏状态 ==================== */
+const BOX_DEFS = [
+  { s: 0.09, o: 0 }, { s: 0.20, o: -32 }, { s: 0.29, o: 32 },
+  { s: 0.44, o: 0 }, { s: 0.56, o: -34 }, { s: 0.65, o: 34 },
+  { s: 0.78, o: 0 }, { s: 0.89, o: -22 }, { s: 0.95, o: 24 }
+];
+const PAD_DEFS = [{ s: 0.36, o: 0 }, { s: 0.72, o: 0 }];
+const ITEMS = ['boost', 'banana', 'missile'];
+const ITEM_NAME = { boost: '氮气', banana: '香蕉', missile: '导弹' };
+
+const G = {
+  state: 'menu',           // menu | countdown | racing | finished
+  karts: [],
+  boxes: [],
+  bananas: [],
+  missiles: [],
+  pads: [],
+  particles: [],
+  countdown: 0,
+  raceTime: 0,
+  finishOrder: []
+};
+
+function makeWorld() {
+  G.boxes = BOX_DEFS.map(d => {
+    const p = pointAt(d.s * L);
+    return {
+      x: p.x + p.nx * d.o, y: p.y + p.ny * d.o,
+      active: true, timer: 0, spin: Math.random() * TAU,
+      s: d.s * L, o: d.o
+    };
+  });
+  G.pads = PAD_DEFS.map(d => {
+    const p = pointAt(d.s * L);
+    return { x: p.x + p.nx * d.o, y: p.y + p.ny * d.o, a: p.a, cd: 0 };
+  });
+  G.bananas = [];
+  G.missiles = [];
+  G.particles = [];
+}
+
+function startRace() {
+  overlay.classList.add('hide');
+  makeWorld();
+  G.karts.forEach(k => k.reset());
+  G.countdown = 3.4;
+  G.raceTime = 0;
+  G.finishOrder = [];
+  G.state = 'countdown';
+  keys.clear();
+}
+
+/* --- 道具：拾取 / 使用 --- */
+function rollItem() {
+  const r = Math.random();
+  if (r < 0.4) return 'boost';
+  if (r < 0.72) return 'banana';
+  return 'missile';
+}
+
+function useItem(k) {
+  if (!k.item || k.itemCd > 0) return;
+  const kind = k.item;
+  k.item = null;
+  k.itemCd = 0.25;
+
+  if (kind === 'boost') {
+    k.boost(1.15);
+  } else if (kind === 'banana') {
+    G.bananas.push({
+      x: k.x - Math.cos(k.angle) * 34,
+      y: k.y - Math.sin(k.angle) * 34,
+      life: 22
+    });
+    beep(300, 0.09, 'triangle', 0.05, 220);
+  } else if (kind === 'missile') {
+    const other = G.karts[1 - k.i];
+    G.missiles.push({
+      x: k.x, y: k.y, angle: k.angle, speed: 560, life: 4.5,
+      target: other, trail: 0
+    });
+    beep(700, 0.14, 'sawtooth', 0.05, 320);
+  }
+}
+
+function updatePickups() {
+  for (const k of G.karts) {
+    if (k.item) continue;
+    for (const b of G.boxes) {
+      if (!b.active) continue;
+      if (Math.hypot(k.x - b.x, k.y - b.y) < 34) {
+        b.active = false; b.timer = 2.6;
+        k.item = rollItem();
+        beep(880, 0.1, 'triangle', 0.05, 1200);
+        spawnParticles(b.x, b.y, 8, {
+          min: 40, max: 140, life: 0.4, spread: TAU,
+          size: [2, 5], colors: ['#4fa8ff', '#8b5cf6', '#ffffff']
+        });
+        break;
+      }
+    }
+  }
+  for (const b of G.boxes) {
+    if (!b.active) {
+      b.timer -= 1 / 120;
+      if (b.timer <= 0) b.active = true;
+    }
+    b.spin += 0.02;
+  }
+}
+
+function updatePads(dt) {
+  for (const p of G.pads) {
+    p.cd = Math.max(0, p.cd - dt);
+    for (const k of G.karts) {
+      if (k.padCd > 0) continue;
+      if (Math.hypot(k.x - p.x, k.y - p.y) < 48) {
+        k.boost(0.75);
+        k.padCd = 0.6;
+        spawnParticles(k.x, k.y, 8, {
+          min: 60, max: 160, life: 0.35, spread: TAU,
+          size: [2, 6], colors: ['#4fa8ff', '#8b5cf6']
+        });
+      }
+    }
+  }
+}
+
+function updateBananas() {
+  for (let i = G.bananas.length - 1; i >= 0; i--) {
+    const b = G.bananas[i];
+    let removed = false;
+    for (const k of G.karts) {
+      if (Math.hypot(k.x - b.x, k.y - b.y) < 24) {
+        k.hit();
+        removed = true;
+        break;
+      }
+    }
+    if (removed) { G.bananas.splice(i, 1); continue; }
+    b.life -= 1 / 120;
+    if (b.life <= 0) G.bananas.splice(i, 1);
+  }
+}
+
+function updateMissiles(dt) {
+  for (let i = G.missiles.length - 1; i >= 0; i--) {
+    const m = G.missiles[i];
+    m.life -= dt;
+    const t = m.target;
+    // 追踪转向
+    const want = Math.atan2(t.y - m.y, t.x - m.x);
+    let diff = want - m.angle;
+    while (diff > Math.PI) diff -= TAU;
+    while (diff < -Math.PI) diff += TAU;
+    m.angle += clamp(diff, -3.2 * dt, 3.2 * dt);
+    m.x += Math.cos(m.angle) * m.speed * dt;
+    m.y += Math.sin(m.angle) * m.speed * dt;
+
+    spawnParticles(m.x, m.y, 1, {
+      min: 10, max: 40, life: 0.3, size: [2, 4],
+      colors: ['#ff8a5b', '#ffd166']
+    });
+
+    if (Math.hypot(m.x - t.x, m.y - t.y) < 26) {
+      t.hit();
+      G.missiles.splice(i, 1);
+      continue;
+    }
+    if (m.life <= 0) {
+      spawnParticles(m.x, m.y, 10, {
+        min: 40, max: 140, life: 0.4, size: [2, 5],
+        colors: ['#ff8a5b', '#ffffff']
+      });
+      G.missiles.splice(i, 1);
+    }
+  }
+}
+
+function collideKarts() {
+  const a = G.karts[0], b = G.karts[1];
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const d = Math.hypot(dx, dy);
+  const minD = 34;
+  if (d < minD && d > 0.001) {
+    const push = (minD - d) / 2;
+    const nx = dx / d, ny = dy / d;
+    a.x -= nx * push; a.y -= ny * push;
+    b.x += nx * push; b.y += ny * push;
+    a.speed *= 0.97; b.speed *= 0.97;
+    if (Math.random() < 0.3) {
+      spawnParticles((a.x + b.x) / 2, (a.y + b.y) / 2, 3, {
+        min: 40, max: 120, life: 0.3, size: [2, 4],
+        colors: ['#ffffff', '#cfd8e8']
+      });
+    }
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = G.particles.length - 1; i >= 0; i--) {
+    const p = G.particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { G.particles.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= 0.94; p.vy *= 0.94;
+  }
+}
+
+/* ==================== 名次与结束 ==================== */
+function updateRanks() {
+  const order = G.karts.slice().sort((a, b) => {
+    if (a.finished && b.finished) return a.finishTime - b.finishTime;
+    if (a.finished) return -1;
+    if (b.finished) return 1;
+    return b.lapRaw - a.lapRaw;
+  });
+  order.forEach((k, idx) => { k.rank = idx + 1; });
+}
+
+function checkFinish() {
+  for (const k of G.karts) {
+    if (!k.finished && k.lapRaw >= CFG.laps) {
+      k.finished = true;
+      k.finishTime = G.raceTime;
+      beep(660, 0.28, 'triangle', 0.07, 990);
+    }
+  }
+  const fin = G.karts.filter(k => k.finished);
+  if (fin.length === 2 || (fin.length === 1 && G.raceTime - fin[0].finishTime > 10)) {
+    G.state = 'finished';
+    showResult();
+  }
+}
+
+/* ==================== 单步更新 ==================== */
+function step(dt) {
+  if (G.state === 'countdown') {
+    const before = Math.ceil(G.countdown);
+    G.countdown -= dt;
+    const after = Math.ceil(G.countdown);
+    if (after !== before && after >= 1 && after <= 3) beep(520, 0.12, 'square', 0.06);
+    if (G.countdown <= 0) {
+      G.state = 'racing';
+      beep(880, 0.25, 'square', 0.07, 1200);
+    }
+    updateParticles(dt);
+    return;
+  }
+  if (G.state !== 'racing') return;
+
+  G.raceTime += dt;
+
+  if (justPressed.has('KeyW')) useItem(G.karts[0]);
+  if (justPressed.has('ArrowUp')) useItem(G.karts[1]);
+
+  for (const k of G.karts) k.update(dt, inputOf(k.i));
+  collideKarts();
+  updatePickups();
+  updatePads(dt);
+  updateBananas();
+  updateMissiles(dt);
+  updateParticles(dt);
+  updateRanks();
+  checkFinish();
+}
+// 让 updatePickups 里的计时与固定步长一致
+const FIXED = 1 / 120;
+
+/* ==================== 渲染 ==================== */
+function drawTrack() {
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // 路肩白边
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = CFG.trackWidth + 18;
+  ctx.stroke(trackPath);
+
+  // 沥青
+  ctx.strokeStyle = '#c6d1e4';
+  ctx.lineWidth = CFG.trackWidth;
+  ctx.stroke(trackPath);
+
+  // 内侧浅色
+  ctx.strokeStyle = '#d9e2f0';
+  ctx.lineWidth = CFG.trackWidth - 26;
+  ctx.stroke(trackPath);
+
+  // 中线虚线
+  ctx.setLineDash([30, 34]);
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(255,255,255,.95)';
+  ctx.stroke(trackPath);
+  ctx.setLineDash([]);
+
+  // 起点线
+  const p0 = pointAt(0), p1 = pointAt(L - 1);
+  const a = Math.atan2(p0.y - p1.y, p0.x - p1.x);
+  ctx.save();
+  ctx.translate(p0.x, p0.y);
+  ctx.rotate(a);
+  const half = CFG.trackWidth / 2;
+  const cells = 8, cellW = CFG.trackWidth / cells;
+  for (let i = 0; i < cells; i++) {
+    ctx.fillStyle = i % 2 ? '#1b2a4a' : '#ffffff';
+    ctx.fillRect(-7, -half + i * cellW, 14, cellW);
+  }
+  ctx.restore();
+}
+
+function drawBoxes() {
+  for (const b of G.boxes) {
+    if (!b.active) continue;
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.spin);
+    ctx.fillStyle = 'rgba(79,125,255,.16)';
+    rr(ctx, -16, -16, 32, 32, 9); ctx.fill();
+    ctx.fillStyle = '#4f7dff';
+    rr(ctx, -12, -12, 24, 24, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 16px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('?', 0, 1);
+    ctx.restore();
+  }
+}
+
+function drawPads() {
+  for (const p of G.pads) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.a);
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-14 + i * 13, -20);
+      ctx.lineTo(-2 + i * 13, 0);
+      ctx.lineTo(-14 + i * 13, 20);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = `rgba(139,92,246,${0.35 + i * 0.2})`;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawBananas() {
+  for (const b of G.bananas) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.beginPath();
+    ctx.arc(0, 0, 11, 0, TAU);
+    ctx.fillStyle = '#ffd166';
+    ctx.fill();
+    ctx.strokeStyle = '#e0a800';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawMissiles() {
+  for (const m of G.missiles) {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.rotate(m.angle);
+    ctx.beginPath();
+    ctx.moveTo(13, 0);
+    ctx.lineTo(-8, -7);
+    ctx.lineTo(-4, 0);
+    ctx.lineTo(-8, 7);
+    ctx.closePath();
+    ctx.fillStyle = '#ff6b6b';
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawParticles() {
+  for (const p of G.particles) {
+    const t = p.life / p.max;
+    ctx.globalAlpha = Math.max(0, t);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * t, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---- HUD ---- */
+function hudPanel(x, y, w, h, color, name, kart) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(27,42,74,.10)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = 'rgba(255,255,255,.94)';
+  rr(ctx, x, y, w, h, 18);
+  ctx.fill();
+  ctx.restore();
+
+  // 色标
+  ctx.fillStyle = color;
+  rr(ctx, x, y, 6, h, 3);
+  ctx.fill();
+
+  ctx.fillStyle = '#1b2a4a';
+  ctx.font = '700 13px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(name, x + 20, y + 26);
+
+  ctx.font = '600 12px -apple-system, sans-serif';
+  ctx.fillStyle = '#6b7a99';
+  ctx.fillText('圈数', x + 20, y + 50);
+  ctx.fillStyle = '#1b2a4a';
+  ctx.font = '700 15px -apple-system, sans-serif';
+  const lap = clamp(Math.floor(kart.lapRaw) + 1, 1, CFG.laps);
+  ctx.fillText(`${kart.finished ? CFG.laps : lap}/${CFG.laps}`, x + 20, y + 70);
+
+  ctx.fillStyle = '#6b7a99';
+  ctx.font = '600 12px -apple-system, sans-serif';
+  ctx.fillText('名次', x + 82, y + 50);
+  ctx.fillStyle = '#1b2a4a';
+  ctx.font = '700 15px -apple-system, sans-serif';
+  ctx.fillText(`第 ${kart.rank}`, x + 82, y + 70);
+
+  // 道具槽
+  const bx = x + w - 62, by = y + 14, bs = 40;
+  ctx.fillStyle = '#f2f6fd';
+  rr(ctx, bx, by, bs, bs, 12);
+  ctx.fill();
+  ctx.strokeStyle = '#e0e9f7';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  if (kart.item) {
+    if (kart.item === 'boost') {
+      ctx.fillStyle = '#8b5cf6';
+      ctx.beginPath();
+      ctx.moveTo(bx + bs / 2 + 5, by + 9);
+      ctx.lineTo(bx + 13, by + 23);
+      ctx.lineTo(bx + bs / 2, by + 23);
+      ctx.lineTo(bx + bs / 2 - 5, by + bs - 8);
+      ctx.lineTo(bx + bs - 12, by + 18);
+      ctx.lineTo(bx + bs / 2 + 1, by + 18);
+      ctx.closePath();
+      ctx.fill();
+    } else if (kart.item === 'banana') {
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.arc(bx + bs / 2, by + bs / 2, 10, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = '#e0a800';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#ff6b6b';
+      ctx.save();
+      ctx.translate(bx + bs / 2, by + bs / 2);
+      ctx.beginPath();
+      ctx.moveTo(11, 0); ctx.lineTo(-8, -8); ctx.lineTo(-3, 0); ctx.lineTo(-8, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  } else {
+    ctx.fillStyle = '#c3cee0';
+    ctx.font = '600 11px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('无道具', bx + bs / 2, by + bs / 2 + 4);
+    ctx.textAlign = 'left';
+  }
+
+  // 漂移蓄力条
+  const barX = x + 20, barY = y + h - 16, barW = w - 40;
+  ctx.fillStyle = '#e8eef8';
+  rr(ctx, barX, barY, barW, 5, 3);
+  ctx.fill();
+  const cw = clamp(kart.driftCharge / 1.55, 0, 1);
+  if (cw > 0) {
+    ctx.fillStyle = kart.driftCharge > 1.55 ? '#ff9f43'
+      : kart.driftCharge > 0.7 ? '#4fa8ff' : '#c3cee0';
+    rr(ctx, barX, barY, barW * cw, 5, 3);
+    ctx.fill();
+  }
+}
+
+function drawHUD() {
+  const pad = 22;
+  const w = Math.min(250, (CW - pad * 2 - 120) / 2);
+  hudPanel(pad, pad, w, 88, '#3b82f6', 'P1', G.karts[0]);
+  hudPanel(CW - pad - w, pad, w, 88, '#8b5cf6', 'P2', G.karts[1]);
+
+  // 中间计时
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,255,.94)';
+  rr(ctx, CW / 2 - 66, pad, 132, 46, 14);
+  ctx.fill();
+  ctx.fillStyle = '#1b2a4a';
+  ctx.font = '700 19px -apple-system, sans-serif';
+  const t = G.raceTime;
+  const mm = Math.floor(t / 60), ss = Math.floor(t % 60), cs = Math.floor((t * 100) % 100);
+  ctx.fillText(`${mm}:${String(ss).padStart(2, '0')}.${String(cs).padStart(2, '0')}`, CW / 2, pad + 30);
+
+  // 倒计时
+  if (G.state === 'countdown') {
+    const n = Math.ceil(G.countdown);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const frac = G.countdown - Math.floor(G.countdown);
+    const scale = 1 + (1 - frac) * 0.25;
+    ctx.translate(CW / 2, CH / 2);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = clamp(frac * 1.6, 0, 1);
+    ctx.fillStyle = '#1b2a4a';
+    ctx.font = '800 120px -apple-system, sans-serif';
+    ctx.fillText(n > 0 ? String(n) : 'GO', 0, 0);
+    ctx.restore();
+  }
+
+  // 操作提示（比赛刚开始的几秒）
+  if (G.state === 'racing' && G.raceTime < 4) {
+    ctx.globalAlpha = clamp((4 - G.raceTime) / 1.5, 0, 1);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6b7a99';
+    ctx.font = '600 13px -apple-system, sans-serif';
+    ctx.fillText('P1：A / D 转向 · W 道具 · 左Shift 漂移      P2：← / → 转向 · ↑ 道具 · 右Shift 漂移', CW / 2, CH - 24);
+    ctx.globalAlpha = 1;
+  }
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+}
+
+function render() {
+  ctx.setTransform(Math.min(devicePixelRatio || 1, 2), 0, 0, Math.min(devicePixelRatio || 1, 2), 0, 0);
+  ctx.fillStyle = '#eef3fa';
+  ctx.fillRect(0, 0, CW, CH);
+
+  ctx.save();
+  ctx.translate(view.ox, view.oy);
+  ctx.scale(view.scale, view.scale);
+
+  drawTrack();
+  drawPads();
+  drawBoxes();
+  drawBananas();
+  drawMissiles();
+  for (const k of G.karts) k.draw();
+  drawParticles();
+
+  ctx.restore();
+
+  drawHUD();
+}
+
+/* ==================== 界面（菜单 / 结算） ==================== */
+const overlay = document.getElementById('overlay');
+const card = document.getElementById('card');
+
+const MENU_HTML = `
+  <div class="eyebrow">同屏双人 · 一把键盘</div>
+  <h1>双人卡丁车</h1>
+  <p class="sub">三圈定胜负。按住漂移键过弯蓄力，松手触发小喷；吃道具箱随机获得 氮气 / 香蕉 / 导弹；踩上紫色加速带瞬间提速。</p>
+  <div class="cols">
+    <div class="col p1">
+      <div class="badge">P1</div>
+      <ul>
+        <li><kbd>A</kbd><kbd>D</kbd> 左右转向</li>
+        <li><kbd>W</kbd> 使用道具</li>
+        <li><kbd>左 Shift</kbd> 漂移蓄力</li>
+      </ul>
+    </div>
+    <div class="col p2">
+      <div class="badge">P2</div>
+      <ul>
+        <li><kbd>←</kbd><kbd>→</kbd> 左右转向</li>
+        <li><kbd>↑</kbd> 使用道具</li>
+        <li><kbd>右 Shift</kbd> 漂移蓄力</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">
+    <button id="startBtn">开始比赛</button>
+    <span class="hint">按 Enter 开始 · 比赛中按 R 重开</span>
+  </div>
+`;
+
+function showMenu() {
+  G.state = 'menu';
+  card.innerHTML = MENU_HTML;
+  overlay.classList.remove('hide');
+  document.getElementById('startBtn').onclick = startRace;
+}
+
+function showResult() {
+  const order = G.karts.slice().sort((a, b) => {
+    const at = a.finished ? a.finishTime : 999;
+    const bt = b.finished ? b.finishTime : 999;
+    return at - bt;
+  });
+  const win = order[0];
+  const fmt = t => (t >= 999 ? '未完成' : `${t.toFixed(2)}s`);
+
+  card.innerHTML = `
+    <div class="eyebrow">比赛结束</div>
+    <h1>${win.name} 获胜</h1>
+    <p class="sub">三圈用时如下，随时可以再来一局。</p>
+    <div class="result-time">
+      <div class="rt ${win === G.karts[0] ? 'win' : ''}">
+        <div class="who" style="color:#3b82f6">P1</div>
+        <div class="t">${fmt(G.karts[0].finished ? G.karts[0].finishTime : 999)}</div>
+      </div>
+      <div class="rt ${win === G.karts[1] ? 'win' : ''}">
+        <div class="who" style="color:#8b5cf6">P2</div>
+        <div class="t">${fmt(G.karts[1].finished ? G.karts[1].finishTime : 999)}</div>
+      </div>
+    </div>
+    <div class="foot">
+      <button id="againBtn">再来一局</button>
+      <span class="hint">按 Enter 或 R 重开</span>
+    </div>
+  `;
+  overlay.classList.remove('hide');
+  document.getElementById('againBtn').onclick = startRace;
+}
+
+/* ==================== 主循环 ==================== */
+let lastT = performance.now();
+let accum = 0;
+
+function loop(now) {
+  const dtReal = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  if (G.state === 'countdown' || G.state === 'racing') {
+    accum += dtReal;
+    let guard = 0;
+    while (accum >= FIXED && guard++ < 12) {
+      step(FIXED);
+      accum -= FIXED;
+    }
+  } else {
+    accum = 0;
+  }
+
+  justPressed.clear();
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* ==================== 全局按键 ==================== */
+addEventListener('keydown', e => {
+  if (e.code === 'Enter') {
+    if (G.state === 'menu' || G.state === 'finished') startRace();
+  }
+  if (e.code === 'KeyR') {
+    if (G.state === 'racing' || G.state === 'finished' || G.state === 'countdown') startRace();
+  }
+});
+
+/* ==================== 启动 ==================== */
+G.karts = [
+  new Kart(0, '#3b82f6', 'P1'),
+  new Kart(1, '#8b5cf6', 'P2')
+];
+makeWorld();
+resize();
+showMenu();
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
